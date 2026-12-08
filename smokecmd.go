@@ -58,13 +58,14 @@ func (c *smokeCmd) Run(ctx context.Context, client *sdk.Client) error {
 	}.Run(ctx, session.ConnectURL, paths)
 
 	failed := c.report(ctx, client, pages, session.ID)
+	outErr := setOutputs(ctx, client, failed, browserbase.ReplayURL(session.ID))
 	switch {
 	case runErr != nil:
 		return runErr
 	case len(failed) > 0:
 		return fmt.Errorf("%d of %d page(s) failed: %s; replay: %s", len(failed), len(pages), strings.Join(failed, ", "), browserbase.ReplayURL(session.ID))
 	}
-	return nil
+	return outErr
 }
 
 // report stores screenshots and JUnit results, exports the outcome, and

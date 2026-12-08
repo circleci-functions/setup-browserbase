@@ -28,7 +28,7 @@ func run(ctx context.Context, client *sdk.Client) error {
 		kong.Name("setup-browserbase"),
 		kong.Description("Run browser checks and Playwright tests on Browserbase."),
 		kong.UsageOnError(),
-		functionyaml.Embed(),
+		functionyaml.Embed(outputs...),
 	)
 	kCtx.BindTo(ctx, (*context.Context)(nil))
 	kCtx.Bind(client)

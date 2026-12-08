@@ -60,6 +60,25 @@ Each path is a test case in the job's Tests tab. Screenshots are stored as artif
 pass) and `BROWSERBASE_REPLAY_URL`. A page that lands on Vercel's login fails with the variable to
 set.
 
+### Outputs
+
+| Name | Type | Holds |
+|---|---|---|
+| `failed-paths` | list | The paths that failed, an empty list when all pass |
+| `replay-url` | string | The Browserbase session replay URL |
+
+They are set even when the step fails on a page, so a later step with `when: always` can read them:
+
+```yaml
+      - browserbase/smoke:
+          id: smoke
+          with:
+            paths: /,/pricing,/login
+      - run:
+          when: always
+          command: echo "Replay: ${{ steps.smoke.outputs.replay-url }}"
+```
+
 ## playwright
 
 Runs your Playwright suite, with each Playwright worker on its own Browserbase session.
