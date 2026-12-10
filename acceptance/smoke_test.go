@@ -19,6 +19,10 @@ func TestSmoke_PassesAndReports(t *testing.T) {
 	vars := e.exported(t)
 	assert.Check(t, cmp.Equal(vars["BROWSERBASE_FAILED_PATHS"], ""))
 	assert.Check(t, cmp.Equal(vars["BROWSERBASE_REPLAY_URL"], "https://browserbase.com/sessions/sess_1"))
+	assert.Check(t, cmp.DeepEqual(e.sandbox.Cache.Outputs(), map[string]any{
+		"failed-paths": []string{},
+		"replay-url":   "https://browserbase.com/sessions/sess_1",
+	}))
 	assert.Check(t, cmp.Len(e.sandbox.Cache.StoredTestResultPaths(), 1))
 	stored := e.sandbox.Cache.StoredArtifacts()
 	assert.Assert(t, cmp.Len(stored, 1))
@@ -38,6 +42,10 @@ func TestSmoke_FailsOnAnHTTPError(t *testing.T) {
 	assert.Check(t, cmp.Contains(out, "/missing -> 404"))
 	assert.Check(t, cmp.Contains(out, "1 of 2 page(s) failed: /missing"))
 	assert.Check(t, cmp.Equal(e.exported(t)["BROWSERBASE_FAILED_PATHS"], "/missing"))
+	assert.Check(t, cmp.DeepEqual(e.sandbox.Cache.Outputs(), map[string]any{
+		"failed-paths": []string{"/missing"},
+		"replay-url":   "https://browserbase.com/sessions/sess_1",
+	}))
 	assert.Check(t, cmp.Equal(e.bb.Sessions()[0].Status, "COMPLETED"))
 }
 

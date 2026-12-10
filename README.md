@@ -97,6 +97,23 @@ and `html` reporters added: results go to the Tests tab, and the HTML report and
 replays are stored as artifacts under `browserbase/`. Under CircleCI `parallelism`, each container
 runs its `--shard` of the suite. If tests fail, the step fails after storing all of that.
 
+### Outputs
+
+| Name | Type | Holds |
+|---|---|---|
+| `replay-urls` | list | The Browserbase replay URL of each session the run opened, an empty list when it opened none |
+
+It is set even when the tests fail, so a later step with `when: always` can read it. A list is read
+one item at a time, so this step's first session is `replay-urls[0]`:
+
+```yaml
+      - browserbase/playwright:
+          id: e2e
+      - run:
+          when: always
+          command: echo "Replay: ${{ steps.e2e.outputs.replay-urls[0] }}"
+```
+
 ### The fixture
 
 `@playwright/test` cannot connect to a remote browser over CDP on its own, so tests import `test` and

@@ -70,8 +70,11 @@ func (c *playwrightCmd) Run(ctx context.Context, client *sdk.Client) error {
 
 	storeResults(ctx, client, results)
 	store(ctx, client, report, "browserbase/playwright-report")
-	c.replays(ctx, client, r, out)
-	return runErr
+	outErr := setReplayURLs(ctx, client, c.replays(ctx, client, r, out))
+	if runErr != nil {
+		return runErr
+	}
+	return outErr
 }
 
 // playwright runs the project's own Playwright, never a downloaded one, with
@@ -120,22 +123,27 @@ func (c *playwrightCmd) playwright(ctx context.Context, r invocation, dir, resul
 	return err
 }
 
-// replays stores the replay link of every session this run opened.
-func (c *playwrightCmd) replays(ctx context.Context, client *sdk.Client, r invocation, dir string) {
+// replays stores the replay link of every session this run opened, and returns
+// the links.
+func (c *playwrightCmd) replays(ctx context.Context, client *sdk.Client, r invocation, dir string) []string {
 	sessions := r.sessions(ctx)
 	if len(sessions) == 0 {
-		return
+		return nil
 	}
+	urls := make([]string, 0, len(sessions))
 	var sb strings.Builder
 	for _, s := range sessions {
-		fmt.Fprintln(&sb, browserbase.ReplayURL(s.ID))
+		url := browserbase.ReplayURL(s.ID)
+		urls = append(urls, url)
+		fmt.Fprintln(&sb, url)
 	}
 	path := filepath.Join(dir, "replays.txt")
 	if err := os.WriteFile(path, []byte(sb.String()), 0o600); err != nil {
-		return
+		return urls
 	}
 	fmt.Fprintf(os.Stderr, "setup-browserbase: session replays:\n%s", sb.String())
 	store(ctx, client, path, "browserbase/replays.txt")
+	return urls
 }
 
 // shardArg splits the suite across a job's parallel containers, as CircleCI's

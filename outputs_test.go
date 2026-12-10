@@ -36,6 +36,31 @@ func TestSetOutputs(t *testing.T) {
 	}
 }
 
+func TestSetReplayURLs(t *testing.T) {
+	cases := []struct {
+		name string
+		urls []string
+		want []string
+	}{
+		{
+			name: "one per session",
+			urls: []string{"https://browserbase.com/sessions/a", "https://browserbase.com/sessions/b"},
+			want: []string{"https://browserbase.com/sessions/a", "https://browserbase.com/sessions/b"},
+		},
+		{
+			name: "no sessions opened",
+			want: []string{},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := sdktest.NewServer(t)
+			assert.NilError(t, setReplayURLs(context.Background(), srv.Client(), tc.urls))
+			assert.Check(t, cmp.DeepEqual(srv.Outputs(), map[string]any{"replay-urls": tc.want}))
+		})
+	}
+}
+
 func TestOutputsAreValid(t *testing.T) {
 	err := functionyaml.Validate(functionyaml.Descriptor{Name: "setup-browserbase", Outputs: outputs})
 	assert.NilError(t, err)
