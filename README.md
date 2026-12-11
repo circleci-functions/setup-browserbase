@@ -60,6 +60,25 @@ Each path is a test case in the job's Tests tab. Screenshots are stored as artif
 pass) and `BROWSERBASE_REPLAY_URL`. A page that lands on Vercel's login fails with the variable to
 set.
 
+### Outputs
+
+| Name | Type | Holds |
+|---|---|---|
+| `failed-paths` | list | The paths that failed, an empty list when all pass |
+| `replay-url` | string | The Browserbase session replay URL |
+
+They are set even when the step fails on a page, so a later step with `when: always` can read them:
+
+```yaml
+      - browserbase/smoke:
+          id: smoke
+          with:
+            paths: /,/pricing,/login
+      - run:
+          when: always
+          command: echo "Replay: ${{ steps.smoke.outputs.replay-url }}"
+```
+
 ## playwright
 
 Runs your Playwright suite, with each Playwright worker on its own Browserbase session.
@@ -77,6 +96,23 @@ It runs the project's own `@playwright/test` (install your dependencies first), 
 and `html` reporters added: results go to the Tests tab, and the HTML report and a list of session
 replays are stored as artifacts under `browserbase/`. Under CircleCI `parallelism`, each container
 runs its `--shard` of the suite. If tests fail, the step fails after storing all of that.
+
+### Outputs
+
+| Name | Type | Holds |
+|---|---|---|
+| `replay-urls` | list | The Browserbase replay URL of each session the run opened, an empty list when it opened none |
+
+It is set even when the tests fail, so a later step with `when: always` can read it. A list is read
+one item at a time, so this step's first session is `replay-urls[0]`:
+
+```yaml
+      - browserbase/playwright:
+          id: e2e
+      - run:
+          when: always
+          command: echo "Replay: ${{ steps.e2e.outputs.replay-urls[0] }}"
+```
 
 ### The fixture
 

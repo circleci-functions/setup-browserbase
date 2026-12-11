@@ -61,6 +61,9 @@ func TestPlaywright_RunsTheSuiteOnBrowserbase(t *testing.T) {
 		dests = append(dests, a.Destination)
 	}
 	assert.Check(t, cmp.DeepEqual(dests, []string{"browserbase/playwright-report", "browserbase/replays.txt"}))
+	assert.Check(t, cmp.DeepEqual(e.sandbox.Cache.Outputs(), map[string]any{
+		"replay-urls": []string{"https://browserbase.com/sessions/sess_1"},
+	}))
 }
 
 func TestPlaywright_FailingTestsStillReport(t *testing.T) {
@@ -73,6 +76,9 @@ func TestPlaywright_FailingTestsStillReport(t *testing.T) {
 	assert.Check(t, cmp.Contains(out, "playwright test failed"))
 	assert.Check(t, cmp.Len(e.sandbox.Cache.StoredTestResultPaths(), 1))
 	assert.Check(t, cmp.Equal(e.bb.Sessions()[0].Status, "COMPLETED"))
+	assert.Check(t, cmp.DeepEqual(e.sandbox.Cache.Outputs(), map[string]any{
+		"replay-urls": []string{"https://browserbase.com/sessions/sess_1"},
+	}))
 }
 
 func TestPlaywright_ParallelSessions(t *testing.T) {
@@ -83,6 +89,9 @@ func TestPlaywright_ParallelSessions(t *testing.T) {
 	out, err := e.run(t, "playwright", "--project-dir="+dir, "--base-url="+e.site.URL, "--sessions=2", "--args=--fully-parallel --grep 'relative goto|viewport'")
 	assert.NilError(t, err, out)
 	assert.Check(t, cmp.Len(e.bb.Sessions(), 2), "one session per worker, after waiting out a plan limit")
+	assert.Check(t, cmp.DeepEqual(e.sandbox.Cache.Outputs(), map[string]any{
+		"replay-urls": []string{"https://browserbase.com/sessions/sess_1", "https://browserbase.com/sessions/sess_2"},
+	}))
 }
 
 func TestPlaywright_DirectImportsFailBeforeOpeningASession(t *testing.T) {
